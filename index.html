@@ -82,6 +82,7 @@
 
     button,
     input,
+    select,
     textarea {
       font: inherit;
     }
@@ -229,8 +230,14 @@
       box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn-secondary {
@@ -656,22 +663,48 @@
       color: var(--text-muted);
     }
 
-    .contact-form {
-      display: grid;
-      gap: 1rem;
+    .contact-form-wrap {
       max-width: 680px;
       margin: auto;
       text-align: left;
     }
 
-    .contact-form label {
+    .contact-form {
       display: grid;
-      gap: 0.4rem;
-      font-size: 0.9rem;
-      font-weight: 600;
+      gap: 1.15rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg-card);
     }
 
-    .contact-form input,
+    .cf-titlebar {
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+      font: 0.82rem "JetBrains Mono", monospace;
+    }
+
+    .cf-field {
+      display: grid;
+      gap: 0.45rem;
+      border: 0;
+    }
+
+    .cf-field > label,
+    .cf-field > legend {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .req {
+      color: #f87171;
+    }
+
+    .contact-form input[type="text"],
+    .contact-form input[type="email"],
+    .contact-form select,
     .contact-form textarea {
       width: 100%;
       padding: 0.75rem 0.9rem;
@@ -686,20 +719,64 @@
       resize: vertical;
     }
 
-    .contact-form .btn-primary {
-      justify-self: start;
+    .cf-radios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.55rem;
     }
 
-    .form-note,
-    .form-status {
+    .cf-radios legend {
+      margin-bottom: 0.45rem;
+    }
+
+    .cf-radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .cf-radio-option:hover {
+      border-color: var(--border-hover);
+    }
+
+    .cf-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .cf-count {
+      margin-left: auto;
       color: var(--text-muted);
-      font-size: 0.83rem;
+      font: 0.78rem "JetBrains Mono", monospace;
     }
 
-    .field-error {
+    .cf-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .cf-check input {
+      margin-top: 0.3rem;
+      accent-color: var(--accent);
+    }
+
+    .cf-error {
       color: #f87171;
       font-size: 0.82rem;
       font-weight: 500;
+      min-height: 1.1em;
     }
 
     .contact-form input[aria-invalid="true"],
@@ -707,19 +784,42 @@
       border-color: #f87171;
     }
 
-    .form-success {
-      padding: 0.85rem 1rem;
-      border-radius: 10px;
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      background: rgba(6, 182, 212, 0.12);
-      color: #67e8f9;
-      font-weight: 600;
-      font-size: 0.92rem;
+    .cf-submit {
+      justify-self: start;
+      font-family: "JetBrains Mono", monospace;
     }
 
-    :root[data-theme="light"] .form-success {
-      color: #0e7490;
-      background: rgba(6, 182, 212, 0.1);
+    .cf-hint {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .cf-success {
+      display: grid;
+      gap: 0.85rem;
+      padding: 1.75rem;
+      border: 1px solid var(--border-hover);
+      border-radius: 16px;
+      background: var(--bg-card);
+    }
+
+    .cf-success-prompt {
+      color: var(--accent);
+      font: 0.82rem "JetBrains Mono", monospace;
+    }
+
+    .cf-success h3 {
+      font-size: 1.45rem;
+    }
+
+    .cf-success p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .cf-success .btn-secondary {
+      justify-self: start;
+      font-family: "JetBrains Mono", monospace;
     }
 
     footer {
@@ -777,6 +877,10 @@
       .contact-box {
         padding: 1.5rem 1rem;
       }
+
+      .contact-form {
+        padding: 1.1rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -810,6 +914,7 @@
 
   <script type="text/babel">
     const CONTACT_EMAIL = "moron3331@gmail.com";
+    const MAX_MESSAGE_LENGTH = 500;
 
     const skills = [
       { title: "HTML5 & CSS3", description: "Semantic markup, responsive layouts, CSS Grid & Flexbox" },
@@ -907,14 +1012,26 @@
       }
     ];
 
+    const initialFormValues = {
+      name: "",
+      email: "",
+      reason: "",
+      source: "",
+      message: "",
+      consent: false
+    };
+
     function ContactForm() {
-      const [values, setValues] = React.useState({
-        name: "",
-        email: "",
-        message: ""
-      });
+      const [values, setValues] = React.useState(initialFormValues);
       const [errors, setErrors] = React.useState({});
-      const [thankYouMessage, setThankYouMessage] = React.useState("");
+      const [submittedName, setSubmittedName] = React.useState("");
+
+      const isReadyToSubmit =
+        values.name.trim().length > 0 &&
+        values.email.trim().length > 0 &&
+        values.reason.length > 0 &&
+        values.message.trim().length > 0 &&
+        values.consent;
 
       function validate(formValues) {
         const nextErrors = {};
@@ -934,24 +1051,36 @@
           nextErrors.email = "Please enter a valid email address.";
         }
 
+        if (!formValues.reason) {
+          nextErrors.reason = "Please choose a reason for reaching out.";
+        }
+
         if (!trimmedMessage) {
           nextErrors.message = "Please enter a message.";
         } else if (trimmedMessage.length < 10) {
           nextErrors.message = "Message must be at least 10 characters.";
         }
 
+        if (!formValues.consent) {
+          nextErrors.consent = "Please confirm that I may reply to your email.";
+        }
+
         return nextErrors;
       }
 
       function handleChange(event) {
-        const { name, value } = event.target;
-        setValues((prev) => ({ ...prev, [name]: value }));
+        const { name, type, value, checked } = event.target;
+        const nextValue =
+          type === "checkbox"
+            ? checked
+            : name === "message"
+              ? value.slice(0, MAX_MESSAGE_LENGTH)
+              : value;
+
+        setValues((prev) => ({ ...prev, [name]: nextValue }));
 
         if (errors[name]) {
           setErrors((prev) => ({ ...prev, [name]: "" }));
-        }
-        if (thankYouMessage) {
-          setThankYouMessage("");
         }
       }
 
@@ -961,100 +1090,199 @@
 
         if (Object.keys(validationErrors).length > 0) {
           setErrors(validationErrors);
-          setThankYouMessage("");
           return;
         }
 
         const senderName = values.name.trim();
-        const subject = encodeURIComponent(`Portfolio message from ${senderName}`);
-        const body = encodeURIComponent(
-          `Name: ${senderName}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`
+        const subject = encodeURIComponent(
+          `[${values.reason}] Portfolio message from ${senderName}`
         );
+        const bodyLines = [
+          `Name: ${senderName}`,
+          `Email: ${values.email.trim()}`,
+          `Reason: ${values.reason}`,
+          values.source ? `Found via: ${values.source}` : null,
+          "",
+          values.message.trim()
+        ].filter((line) => line !== null);
+
+        const body = encodeURIComponent(bodyLines.join("\n"));
 
         setErrors({});
-        setThankYouMessage(`Thank you, ${senderName}!`);
-        setValues({ name: "", email: "", message: "" });
+        setSubmittedName(senderName);
+        setValues(initialFormValues);
 
         window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
       }
 
+      function handleResetAgain() {
+        setSubmittedName("");
+        setErrors({});
+        setValues(initialFormValues);
+      }
+
+      if (submittedName) {
+        return (
+          <div className="contact-form-wrap">
+            <div className="cf-success" role="status" aria-live="polite">
+              <p className="cf-success-prompt">murun@portfolio : ~# echo $STATUS</p>
+              <h3>Thank you, {submittedName}! ✅</h3>
+              <p>
+                Your email app should have opened with your message ready to send. I&apos;ll get
+                back to you soon.
+              </p>
+              <button className="btn-secondary" type="button" onClick={handleResetAgain}>
+                ./send_another
+              </button>
+            </div>
+          </div>
+        );
+      }
+
       return (
-        <form className="contact-form" onSubmit={handleSubmit} noValidate>
-          <label htmlFor="contact-name">
-            Your name
-            <input
-              id="contact-name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              placeholder="Your name"
-              maxLength="100"
-              value={values.name}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? "name-error" : undefined}
-            />
-            {errors.name && (
-              <span id="name-error" className="field-error" role="alert">
-                {errors.name}
+        <div className="contact-form-wrap">
+          <form className="contact-form" onSubmit={handleSubmit} noValidate>
+            <div className="cf-titlebar" aria-hidden="true">
+              <span>~/contact/send_message.sh</span>
+            </div>
+
+            <div className="cf-field">
+              <label htmlFor="cfName">
+                name <span className="req">*</span>
+              </label>
+              <input
+                id="cfName"
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="Your name"
+                value={values.name}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby="cfNameErr"
+              />
+              <p className="cf-error" id="cfNameErr" aria-live="polite">
+                {errors.name || ""}
+              </p>
+            </div>
+
+            <div className="cf-field">
+              <label htmlFor="cfEmail">
+                email <span className="req">*</span>
+              </label>
+              <input
+                id="cfEmail"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={values.email}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby="cfEmailErr"
+              />
+              <p className="cf-error" id="cfEmailErr" aria-live="polite">
+                {errors.email || ""}
+              </p>
+            </div>
+
+            <fieldset className="cf-field">
+              <legend>
+                reason <span className="req">*</span>
+              </legend>
+              <div className="cf-radios">
+                {[
+                  { value: "Internship / job opportunity", label: "Internship / job" },
+                  { value: "Project collaboration", label: "Collaboration" },
+                  { value: "Event or speaking invite", label: "Event invite" },
+                  { value: "Just saying hi", label: "Just saying hi" }
+                ].map((option) => (
+                  <label className="cf-radio-option" key={option.value}>
+                    <input
+                      type="radio"
+                      name="reason"
+                      value={option.value}
+                      checked={values.reason === option.value}
+                      onChange={handleChange}
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="cf-error" id="cfReasonErr" aria-live="polite">
+                {errors.reason || ""}
+              </p>
+            </fieldset>
+
+            <div className="cf-field">
+              <label htmlFor="cfSource">how did you find me?</label>
+              <select
+                id="cfSource"
+                name="source"
+                value={values.source}
+                onChange={handleChange}
+              >
+                <option value="">— Select (optional) —</option>
+                <option value="GitHub">GitHub</option>
+                <option value="Gachon University">Gachon University</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Coursework / Portfolio">Coursework / Portfolio</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div className="cf-field">
+              <label htmlFor="cfMessage">
+                message <span className="req">*</span>
+              </label>
+              <textarea
+                id="cfMessage"
+                name="message"
+                rows="5"
+                placeholder="What would you like to talk about?"
+                value={values.message}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby="cfMessageErr cfCount"
+              />
+              <div className="cf-meta">
+                <p className="cf-error" id="cfMessageErr" aria-live="polite">
+                  {errors.message || ""}
+                </p>
+                <span className="cf-count" id="cfCount">
+                  {values.message.length} / {MAX_MESSAGE_LENGTH}
+                </span>
+              </div>
+            </div>
+
+            <label className="cf-check">
+              <input
+                type="checkbox"
+                name="consent"
+                checked={values.consent}
+                onChange={handleChange}
+              />
+              <span>
+                I agree that Otgonjargal Murun may reply to me at this email address.{" "}
+                <span className="req">*</span>
               </span>
-            )}
-          </label>
-
-          <label htmlFor="contact-email">
-            Your email
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              maxLength="254"
-              value={values.email}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? "email-error" : undefined}
-            />
-            {errors.email && (
-              <span id="email-error" className="field-error" role="alert">
-                {errors.email}
-              </span>
-            )}
-          </label>
-
-          <label htmlFor="contact-message">
-            Message
-            <textarea
-              id="contact-message"
-              name="message"
-              placeholder="What would you like to discuss?"
-              maxLength="2000"
-              value={values.message}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.message)}
-              aria-describedby={errors.message ? "message-error" : undefined}
-            />
-            {errors.message && (
-              <span id="message-error" className="field-error" role="alert">
-                {errors.message}
-              </span>
-            )}
-          </label>
-
-          <button className="btn-primary" type="submit">
-            Send message
-          </button>
-
-          {thankYouMessage && (
-            <p className="form-success" role="status" aria-live="polite">
-              {thankYouMessage}
+            </label>
+            <p className="cf-error" id="cfConsentErr" aria-live="polite">
+              {errors.consent || ""}
             </p>
-          )}
 
-          <p className="form-note">
-            This form validates your input and opens your device&apos;s email application to send.
-          </p>
-        </form>
+            <button
+              className="btn-primary cf-submit"
+              type="submit"
+              disabled={!isReadyToSubmit}
+            >
+              ./send_message
+            </button>
+            <p className="cf-hint">
+              Fill in all required (*) fields to enable sending.
+            </p>
+          </form>
+        </div>
       );
     }
 
